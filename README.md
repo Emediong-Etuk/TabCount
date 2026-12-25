@@ -231,6 +231,22 @@ fields @timestamp, latency_ms
 | stats count() as requests, avg(latency_ms) as avg_ms, pct(latency_ms, 50) as p50, pct(latency_ms, 95) as p95 by bin(1h)
 ```
 
+## How it was built
+
+**1. Counting, and something to beat.** The counting method was built together with a simple baseline that only counts outlines. Showing both makes it clear what the extra steps add.
+
+**2. Generated test images.** A generator draws tablets with a known count, which gave quick feedback before real photos were available. It exposed a real problem: uneven light made part of the tray look like tablets. The fix was to even out the lighting before separating tablets from the background.
+
+**3. The app.** A FastAPI service and a phone-friendly upload page came next. Saving to S3 is optional.
+
+**4. A fair test.** Images are split into two groups. Settings are chosen on one and scores are reported on the other.
+
+**5. Running on AWS.** Python scripts create, deploy to and remove the server. The server's permissions cover only what the app needs.
+
+**6. Reports that fill themselves in.** A script copies the measured numbers into the documentation, so results aren't typed by hand. Values still shown in double braces are waiting for real-photo tests or a live deployment.
+
+[`docs/DECISIONS.md`](docs/DECISIONS.md) lists each design choice and why it was made.
+
 ## Limitations
 
 * Single layer only: stacked tablets hide each other, and cluster correction is only an estimate.
